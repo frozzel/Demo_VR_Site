@@ -12,6 +12,8 @@
 
 [![Github](https://img.shields.io/badge/GitHub-181717.svg?style=for-the-badge&logo=GitHub&logoColor=white)](https://github.com/frozzel/TALKING_AVATAR_BACKEND-MAIN)  [![DIGITALOCEAN](https://img.shields.io/badge/DigitalOcean-0080FF.svg?style=for-the-badge&logo=DigitalOcean&logoColor=white)](https://meta-vr-demo-kn8pf.ondigitalocean.app/)
 
+**Live:** [cyrusgroupinnovations.com](https://cyrusgroupinnovations.com) (Cyrus Group assistant) · [cyrusgroupinnovations.com/demo](https://cyrusgroupinnovations.com/demo) (Harbor Street Tavern ordering demo)
+
 ## Overview
 
 This MERN (MongoDB, Express.js, React.js, Node.js) application integrates an Azure-powered 3D avatar with advanced features such as animated voice, eye movement, and conversational capabilities powered by ChatGPT. The application creates an engaging, lifelike interaction experience, combining modern front-end design with robust back-end functionality.
@@ -39,6 +41,10 @@ This MERN (MongoDB, Express.js, React.js, Node.js) application integrates an Azu
 ### Seamless Integration
 - Real-Time Processing: Combines Azure avatar rendering with ChatGPT processing for smooth, real-time conversations.
 - API-Driven: Uses RESTful APIs for efficient communication between front-end, back-end, and external services.
+
+### Restaurant ordering demo (`/demo`)
+
+A second page, built from the same avatar, where Arwin takes takeout orders for **Harbor Street Tavern**, a made-up restaurant. It has its own tavern scene, a branded server shirt and logo, a menu popover, and a live itemized order ticket (base price, paid add-ons, tax, total) that updates as you talk. Orders are handled by the separate `/api/demo` route on the [server](https://github.com/frozzel/CYRUS-SERVER), so the production assistant is untouched. Both pages share one bottom bar: Arwin's last reply, what you said, a mic button, and a text box for typing orders, phone numbers and emails. The ticket collapses to a pill on phones.
 
 ## Tech Stack
 - MongoDB: Database for managing user data, session histories, and logs.
