@@ -34,11 +34,19 @@ export default function OrderTicket({ ticket, onNewOrder }) {
                 <li key={l.lineId}>
                   <div className="demo-menu-row">
                     <span>{l.qty} × {l.name}</span>
-                    <span>{money(l.lineTotal)}</span>
+                    <span>{money(l.basePrice ?? l.lineTotal)}</span>
                   </div>
-                  {l.modifiers && l.modifiers.length > 0 && (
-                    <div className="demo-small">{l.modifiers.join(' · ')}</div>
-                  )}
+                  {(l.addOns || []).map((a) => (
+                    <div key={a.name} className="demo-menu-row demo-small demo-addon">
+                      <span>+ {a.name}</span>
+                      <span>{money(a.price)}</span>
+                    </div>
+                  ))}
+                  {(() => {
+                    const paid = new Set((l.addOns || []).map((a) => a.name));
+                    const free = (l.modifiers || []).filter((m) => !paid.has(m));
+                    return free.length > 0 && <div className="demo-small">{free.join(' · ')}</div>;
+                  })()}
                   {l.notes && <div className="demo-small">Note: {l.notes}</div>}
                 </li>
               ))}

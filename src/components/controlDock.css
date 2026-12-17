@@ -45,3 +45,7 @@
   .dock-log { max-height: 72px; font-size: 0.9em; }
   .dock-mic { padding: 0 12px; }
 }
+
+/* Icon-only mic button */
+.dock-mic { min-width: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.dock-mic.is-busy:not(:disabled) { color: #c0392b; }

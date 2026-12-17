@@ -129,3 +129,5 @@
   .demo-dock-log { max-height: 72px; font-size: 0.9em; }
   .demo-dock-mic { padding: 0 12px; }
 }
+
+.demo-addon { padding-left: 12px; }

@@ -71,7 +71,7 @@ export default function DemoApp() {
     ),
     // Shared bottom bar, tavern colors
     dockTheme: 'demo',
-    dockPlaceholder: 'Or type your order or phone number…',
+    dockPlaceholder: 'Type your order, phone or email…',
     dockNote: 'Demo · made-up restaurant · no real orders'
   };
 

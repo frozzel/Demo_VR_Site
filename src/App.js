@@ -413,7 +413,7 @@ const CYRUS_DEFAULTS = {
   resetMessageAfterListen: true,  // clear "Listening..." once the transcript arrives
   legacyControls: false,          // true = old bottom-left Speak panel instead of the shared bar
   dockTheme: 'cyrus',
-  dockPlaceholder: 'Or type your message…',
+  dockPlaceholder: 'Type your message, email or phone…',
   dockNote: null,
   renderControls: null      // optional replacement for the bottom-left Speak panel
 };
