@@ -2,11 +2,17 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
+import DemoApp from './demo/DemoApp';
 import reportWebVitals from './reportWebVitals';
+
+// /demo (or ?demo) shows the restaurant ordering demo; everything else is the Cyrus site.
+const isDemo =
+  window.location.pathname.startsWith('/demo') ||
+  new URLSearchParams(window.location.search).has('demo');
 
 ReactDOM.render(
   <React.StrictMode>
-    <App />
+    {isDemo ? <DemoApp /> : <App />}
   </React.StrictMode>,
   document.getElementById('root')
 );

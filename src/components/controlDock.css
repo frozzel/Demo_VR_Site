@@ -1,0 +1,47 @@
+/* Shared bottom control bar. Themes: .dock-cyrus (purple) and .dock-demo (tavern copper). */
+.dock {
+  --dock-bg: rgba(24, 20, 34, 0.86);
+  --dock-text: #f5f2fb;
+  --dock-accent: #793ef9;
+  --dock-reply: #c9b3ff;
+  --dock-guest: #f2b9d7;
+  --dock-mic-bg: #ffffff;
+  --dock-mic-ink: #222222;
+  --dock-note: #a79fb8;
+
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 600;
+  width: min(560px, calc(100vw - 16px));
+  background: var(--dock-bg); color: var(--dock-text);
+  border-radius: 16px; padding: 10px 12px 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+.dock-demo {
+  --dock-bg: rgba(27, 18, 12, 0.88);
+  --dock-text: #fbf6ee;
+  --dock-accent: #b4532a;
+  --dock-reply: #e8aa6e;
+  --dock-guest: #d9cbb8;
+  --dock-mic-bg: #fbf6ee;
+  --dock-mic-ink: #2b2118;
+  --dock-note: #b9a58f;
+}
+
+.dock-log { max-height: 96px; overflow-y: auto; margin-bottom: 8px; font-size: 0.95em; line-height: 1.35; }
+.dock-log p { margin: 2px 0; }
+.dock-arwin strong { color: var(--dock-reply); }
+.dock-guest { color: var(--dock-guest); }
+
+.dock-row { display: flex; gap: 8px; }
+.dock-row input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 22px; border: none; font-size: 1em; }
+.dock-mic, .dock-send {
+  padding: 0 16px; border: none; border-radius: 22px; cursor: pointer; font-weight: 600; white-space: nowrap;
+}
+.dock-mic { background: var(--dock-mic-bg); color: var(--dock-mic-ink); }
+.dock-mic.is-busy { opacity: 0.8; }
+.dock-send { background: var(--dock-accent); color: #fff; }
+.dock-send:disabled { opacity: 0.5; cursor: default; }
+.dock-note { margin: 6px 0 0; text-align: center; font-size: 0.72em; color: var(--dock-note); }
+
+@media (max-width: 700px) {
+  .dock-log { max-height: 72px; font-size: 0.9em; }
+  .dock-mic { padding: 0 12px; }
+}

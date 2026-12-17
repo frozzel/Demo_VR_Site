@@ -11,6 +11,7 @@ import { LineBasicMaterial, MeshPhysicalMaterial, Vector2 } from 'three';
 import ReactAudioPlayer from 'react-audio-player';
 
 import createAnimation from './converter';
+import ControlDock from './components/ControlDock';
 import blinkData from './blendDataBlink.json';
 
 import * as THREE from 'three';
@@ -18,7 +19,7 @@ import axios from 'axios';
 const _ = require('lodash');
 
 // === WHISPER SPEECH TO TEXT Fallback ===
-async function recordAndSendToWhisper() {
+async function recordAndSendToWhisper(api = host) {
   try {
     // Ask for mic permission
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -34,7 +35,7 @@ async function recordAndSendToWhisper() {
         formData.append("audio", blob, "speech.webm");
 
         try {
-          const res = await fetch(`${host}/speech-to-text`, {
+          const res = await fetch(`${api}/speech-to-text`, {
             method: "POST",
             body: formData,
           });
@@ -59,7 +60,7 @@ async function recordAndSendToWhisper() {
 const host = process.env.REACT_APP_ROUTER_API;
 const host2 = process.env.REACT_APP_ROUTER_BASE;
 
-function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, intro, message, setIntro }) {
+function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, intro, message, setIntro, api = host, base = host2, storageKey = 'conversationsId', onReply, shirtTexture = '/images/tshirt_diffuseCyrusWt.png', shirtNormal = '/images/tshirt_normal.webp', shirtRoughness = '/images/tshirt_roughness.webp' }) {
 
   let gltf = useGLTF(avatar_url);
   let morphTargetDictionaryBody = null;
@@ -91,9 +92,9 @@ function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, in
     "/images/teeth_normal.webp",
     // "/images/teeth_specular.webp",
     "/images/h_color.webp",
-    "/images/tshirt_diffuseCyrusWt.png",
-    "/images/tshirt_normal.webp",
-    "/images/tshirt_roughness.webp",
+    shirtTexture,
+    shirtNormal,
+    shirtRoughness,
     "/images/h_alpha.webp",
     "/images/h_normal.webp",
     "/images/h_roughness.webp",
@@ -234,18 +235,19 @@ function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, in
     if (speak === false)
       return;
 
-    makeSpeech(text)
+    makeSpeech(text, api, storageKey)
     
     .then( response => {
       // console.log("makeSpeech called with text:", text);
       // console.log("makeSpeech response:", response.data);
       let { blendData, filename } = response.data || {};
+      if (onReply) onReply(response.data);
 
       let newClips = [ 
         createAnimation(blendData, morphTargetDictionaryBody, 'HG_Body'), 
         createAnimation(blendData, morphTargetDictionaryLowerTeeth, 'HG_TeethLower') ];
 
-      filename = host2 + filename;
+      filename = base + filename;
         
       setClips(newClips);
       setAudioSource(filename);
@@ -264,7 +266,7 @@ function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, in
     if (intro === false)
       return;
 
-    makeSpeech2(message)
+    makeSpeech2(message, api, storageKey)
     .then( response => {
 
     // console.log("makeSpeech2 response:", response.data);
@@ -279,7 +281,7 @@ function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, in
         createAnimation(blendData, morphTargetDictionaryBody, 'HG_Body'), 
         createAnimation(blendData, morphTargetDictionaryLowerTeeth, 'HG_TeethLower') ];
 
-      filename = host2 + filename;
+      filename = base + filename;
         
       setClips(newClips);
       setAudioSource(filename);
@@ -360,23 +362,23 @@ function Avatar({ avatar_url, speak, setSpeak, text, setAudioSource, playing, in
 
 
 // Helper to get or create a unique conversationsId
-function getOrCreateConversationId() {
-  let id = localStorage.getItem('conversationsId');
+function getOrCreateConversationId(storageKey = 'conversationsId') {
+  let id = localStorage.getItem(storageKey);
   if (!id) {
     id = 'conv_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-    localStorage.setItem('conversationsId', id);
+    localStorage.setItem(storageKey, id);
   }
   return id;
 }
 
-function makeSpeech(text) {
-  const conversationsId = getOrCreateConversationId();
-  return axios.post(host + '/talk', { text, conversationsId });
+function makeSpeech(text, api = host, storageKey) {
+  const conversationsId = getOrCreateConversationId(storageKey);
+  return axios.post(api + '/talk', { text, conversationsId });
 }
 
-function makeSpeech2(text) {
-  const conversationsId = getOrCreateConversationId();
-  return axios.post(host + '/talk2', { text, conversationsId });
+function makeSpeech2(text, api = host, storageKey) {
+  const conversationsId = getOrCreateConversationId(storageKey);
+  return axios.post(api + '/talk2', { text, conversationsId });
 }
 
 const STYLES = {
@@ -388,8 +390,43 @@ const STYLES = {
   label: {color: '#777777', fontSize:'0.8em'}
 }
 
-function App() {
-  const [message, setMessage] = useState("Hi there! I’m Arwen, your virtual assistant here at Cyrus Group. I can help you explore our web development services, walk you through our design and development process, or gather a few details so our team can provide a tailored solution for your project. How can I assist you today?");
+// Page settings. With no config, App renders the Cyrus Group assistant exactly as before.
+const CYRUS_DEFAULTS = {
+  api: host,
+  base: host2,
+  storageKey: 'conversationsId',
+  greeting: "Hi there! I’m Arwen, your virtual assistant here at Cyrus Group. I can help you explore our web development services, walk you through our design and development process, or gather a few details so our team can provide a tailored solution for your project. How can I assist you today?",
+  background: '/images/office3.jpeg',
+  logoLarge: '/images/cyrusLogoLg.png',
+  logoAlt: 'Cyrus Group Logo',
+  // Black silk-look top with the Cyrus logo. Original white tee: '/images/tshirt_diffuseCyrusWt.png'
+  // with '/images/tshirt_normal.webp' and '/images/tshirt_roughness.webp'.
+  shirtTexture: '/images/attire/blouse_diffuseCyrusBlack.png',
+  shirtNormal: '/images/attire/blouse_normal.webp',
+  shirtRoughness: '/images/attire/blouse_roughness.webp',
+  welcomeTitle: 'Welcome to Cyrus Group Virtual Assistant',
+  showLogo: true,
+  sceneLogo: {},            // optional { image, position, scale } for the 3D logo
+  backgroundCover: false,   // true = crop background to fill the window instead of stretching
+  onReply: null,
+  renderOverlay: null,
+  resetMessageAfterListen: true,  // clear "Listening..." once the transcript arrives
+  legacyControls: false,          // true = old bottom-left Speak panel instead of the shared bar
+  dockTheme: 'cyrus',
+  dockPlaceholder: 'Or type your message…',
+  dockNote: null,
+  renderControls: null      // optional replacement for the bottom-left Speak panel
+};
+
+function App({ config = {} }) {
+  const cfg = { ...CYRUS_DEFAULTS, ...config };
+  const [message, setMessage] = useState(cfg.greeting);
+  const [lastReply, setLastReply] = useState(cfg.greeting);
+  const handleReply = (data) => {
+    // Older servers don't send the reply text; show nothing rather than a stale line.
+    if (data) setLastReply(data.reply || '');
+    if (cfg.onReply) cfg.onReply(data);
+  };
   const audioPlayer = useRef();
   const [intro, setIntro] = useState(true);
   const [speak, setSpeak] = useState(false);
@@ -460,6 +497,7 @@ function App() {
       if (recognition) {
         recognition.onresult = (event) => {
           const transcript = event.results[0][0].transcript;
+          if (cfg.resetMessageAfterListen) setMessage('');
           setText(transcript);
           setSpeak(true);
         };
@@ -478,8 +516,9 @@ function App() {
 
 // fallback function
     async function handleWhisperFallback() {
-      const transcript = await recordAndSendToWhisper();
+      const transcript = await recordAndSendToWhisper(cfg.api);
       if (transcript) {
+        if (cfg.resetMessageAfterListen) setMessage('');
         setText(transcript);
         setSpeak(true); // triggers avatar/audio generation
       } else {
@@ -488,6 +527,38 @@ function App() {
     }
   
   
+  // Send typed text through the same pipeline as the mic (used by the demo text box)
+  const sendText = (value) => {
+    const t = (value || '').trim().substring(0, 200);
+    if (!t || speak) return;
+    setText(t);
+    setSpeak(true);
+  };
+
+  // Speak button: cancel if busy, otherwise start listening (shared by both control layouts)
+  const onSpeakClick = () => {
+              // If we're already processing speech or listening, cancel everything
+              if (speak || message === "Listening...") {
+                setSpeak(false);
+                setMessage("Cancelled.");
+                setText("");
+                setAudioSource(null); // Stops current audio immediately
+                if (recognition) {
+                  recognition.abort(); // Stops listening if active
+                }
+                return;
+              }
+
+              // Otherwise — start listening
+              const AudioContext = window.AudioContext || window.webkitAudioContext;
+              window._globalCtx = window._globalCtx || new AudioContext();
+              if (window._globalCtx.state === "suspended") {
+                window._globalCtx.resume();
+              }
+
+              handleListen();
+            };
+
   function playerEnded(e) {
     setAudioSource(null);
     setSpeak(false);
@@ -627,7 +698,7 @@ function App() {
           right: 0,
           bottom: 0,
           // Background image:
-          backgroundImage: "url('/images/office3.jpeg')", // ⬅️ your image here
+          backgroundImage: `url('${cfg.background}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -654,8 +725,8 @@ function App() {
         >
             {/* === Logo Section === */}
         <img
-          src="/images/cyrusLogoLg.png"    // Adjust path as needed
-          alt="Cyrus Group Logo"
+          src={cfg.logoLarge}
+          alt={cfg.logoAlt}
           style={{
             width: "100%",
             maxWidth: "600px",
@@ -664,7 +735,7 @@ function App() {
             objectFit: "contain"
           }}
         />
-          <h2>Welcome to Cyrus Group Virtual Assistant</h2>
+          <h2>{cfg.welcomeTitle}</h2>
           <p>
             To continue, please allow access to your microphone and confirm you consent to data collection for improving your experience.
           </p>
@@ -749,7 +820,7 @@ function App() {
           right: 0,
           bottom: 0,
           // Background image:
-          backgroundImage: "url('/images/office3.jpeg')", // ⬅️ your image here
+          backgroundImage: `url('${cfg.background}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -772,8 +843,8 @@ function App() {
         }}
       >
         <img
-          src="/images/cyrusLogoLg.png"    // Adjust path as needed
-          alt="Cyrus Group Logo"
+          src={cfg.logoLarge}
+          alt={cfg.logoAlt}
           style={{
             width: "100%",
             maxWidth: "600px",
@@ -802,6 +873,19 @@ function App() {
       ) : (
         <>
           {/* === Your existing UI BELOW === */}
+          {cfg.renderControls ? cfg.renderControls({ message, text, speak, onSpeak: onSpeakClick, sendText, lastReply }) : !cfg.legacyControls ? (
+            <ControlDock
+              theme={cfg.dockTheme}
+              arwinText={message === 'Listening...' ? 'Listening…' : lastReply}
+              guestText={text}
+              speak={speak}
+              listening={message === 'Listening...'}
+              onSpeak={onSpeakClick}
+              onSend={sendText}
+              placeholder={cfg.dockPlaceholder}
+              note={cfg.dockNote}
+            />
+          ) : (
           <div style={STYLES.area}>
             <textarea
               rows={4}
@@ -818,33 +902,13 @@ function App() {
               onChange={(e) => setText(e.target.value.substring(0, 200))}
             />
           <button
-            onClick={() => {
-              // If we're already processing speech or listening, cancel everything
-              if (speak || message === "Listening...") {
-                setSpeak(false);
-                setMessage("Cancelled.");
-                setText("");
-                setAudioSource(null); // Stops current audio immediately
-                if (recognition) {
-                  recognition.abort(); // Stops listening if active
-                }
-                return;
-              }
-
-              // Otherwise — start listening
-              const AudioContext = window.AudioContext || window.webkitAudioContext;
-              window._globalCtx = window._globalCtx || new AudioContext();
-              if (window._globalCtx.state === "suspended") {
-                window._globalCtx.resume();
-              }
-
-              handleListen();
-            }}
+            onClick={onSpeakClick}
             style={STYLES.speak}
           >
               {speak ? "Running…" : "Speak"}
           </button>
           </div>
+          )}
 
           <ReactAudioPlayer
             crossOrigin="anonymous"
@@ -867,8 +931,8 @@ function App() {
               />
             </Suspense>
 
-            <Suspense fallback={null}><Bg /></Suspense>
-            <Suspense fallback={null}><Logo /></Suspense>
+            <Suspense fallback={null}><Bg image={cfg.background} cover={cfg.backgroundCover} /></Suspense>
+            {cfg.showLogo && <Suspense fallback={null}><Logo {...cfg.sceneLogo} /></Suspense>}
             <Suspense fallback={null}>
               <Avatar
                 avatar_url="/model.glb"
@@ -880,9 +944,18 @@ function App() {
                 intro={intro}
                 message={message}
                 setIntro={setIntro}
+                api={cfg.api}
+                base={cfg.base}
+                shirtTexture={cfg.shirtTexture}
+                shirtNormal={cfg.shirtNormal}
+                shirtRoughness={cfg.shirtRoughness}
+                storageKey={cfg.storageKey}
+                onReply={handleReply}
               />
             </Suspense>
           </Canvas>
+
+          {cfg.renderOverlay && cfg.renderOverlay({ sendText, speak })}
 
           <Loader dataInterpolation={(p) => `Please turn your mic and audio on\nLoading... please wait`} />
         </>
@@ -891,29 +964,40 @@ function App() {
   );
 }
 
-function Bg() {
-  const {scene} =  useThree();
-  const texture = useTexture('/images/office3.jpeg');
+function Bg({ image = '/images/office3.jpeg', cover = false }) {
+  const { scene, size } = useThree();
+  const texture = useTexture(image);
   texture.encoding = sRGBEncoding; // Ensure correct color encoding
 
+  // cover=true crops the image to fill the window (like CSS background-size: cover)
+  // instead of stretching it. The Cyrus page keeps the original stretch behavior.
+  useEffect(() => {
+    if (cover && texture.image) {
+      const imageAspect = texture.image.width / texture.image.height;
+      const viewAspect = size.width / size.height;
+      const ratio = viewAspect / imageAspect;
+      if (ratio > 1) {
+        texture.repeat.set(1, 1 / ratio);
+        texture.offset.set(0, (1 - 1 / ratio) / 2);
+      } else {
+        texture.repeat.set(ratio, 1);
+        texture.offset.set((1 - ratio) / 2, 0);
+      }
+      texture.needsUpdate = true;
+    }
+    scene.background = texture;
+  }, [cover, texture, size.width, size.height, scene]);
 
-  // const gltf = useLoader(GLTFLoader, '/images/richards_art_gallery_-_audio_tour.glb');
-
-  scene.background = texture; 
-
-  return(<> 
-    
-  </>)
-
+  return null;
 }
 
-function Logo() {
-  const texture = useTexture('/images/cyrusLogoBlk.png');
+function Logo({ image = '/images/cyrusLogoBlk.png', position = [-.2, 1.8, -0], scale = [.2, .04, 1] }) {
+  const texture = useTexture(image);
   texture.encoding = sRGBEncoding; // Ensure correct color encoding
 
   // Adjust position and scale based on your scene
   return (
-    <mesh position={[-.2, 1.8, -0]} scale={[ .2, .04, 1]}>
+    <mesh position={position} scale={scale}>
       <planeGeometry args={[1, 1]} />
       <meshBasicMaterial map={texture} transparent={true} />
     </mesh>

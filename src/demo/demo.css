@@ -1,0 +1,131 @@
+/* Restaurant ordering demo overlays (only loaded on /demo) */
+:root {
+  --demo-ink: #2b2118;
+  --demo-paper: #fbf6ee;
+  --demo-accent: #b4532a;
+  --demo-muted: #7a6a5a;
+}
+
+.demo-badge {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 600; padding: 4px 12px; border-radius: 12px;
+  background: rgba(43, 33, 24, 0.75); color: #fbf6ee; font-size: 0.8em;
+}
+
+.demo-menu-button {
+  position: absolute; top: 12px; left: 12px; z-index: 600;
+  padding: 10px 18px; border: none; border-radius: 18px; cursor: pointer;
+  background: var(--demo-accent); color: #fff; font-size: 1em; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.demo-menu {
+  position: absolute; top: 60px; left: 12px; z-index: 600;
+  width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 200px); overflow-y: auto;
+  background: var(--demo-paper); color: var(--demo-ink);
+  border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.demo-menu-header h2 { margin: 0; font-family: Georgia, serif; font-size: 1.3em; }
+.demo-menu-header p { margin: 4px 0 8px; color: var(--demo-muted); font-size: 0.9em; }
+.demo-menu h3 {
+  margin: 14px 0 6px; font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--demo-accent); border-bottom: 1px solid #e6dccd; padding-bottom: 4px;
+}
+.demo-menu-item { padding: 6px 0 8px; border-bottom: 1px dashed #e6dccd; }
+.demo-menu-row { display: flex; justify-content: space-between; gap: 12px; }
+.demo-menu-name { font-weight: 600; }
+.demo-menu-price { font-variant-numeric: tabular-nums; }
+.demo-muted { color: var(--demo-muted); font-size: 0.88em; margin: 2px 0; }
+.demo-small { color: var(--demo-muted); font-size: 0.8em; margin: 2px 0; }
+
+.demo-link-button {
+  margin-top: 4px; padding: 2px 0; border: none; background: none; cursor: pointer;
+  color: var(--demo-accent); font-weight: 600; font-size: 0.85em;
+}
+.demo-link-button:disabled { opacity: 0.4; cursor: default; }
+
+.demo-ticket {
+  position: absolute; top: 12px; right: 12px; z-index: 600;
+  width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 160px); overflow-y: auto;
+  background: var(--demo-paper); color: var(--demo-ink);
+  border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  font-family: 'Courier New', monospace; font-size: 0.92em;
+}
+.demo-ticket.is-confirmed { outline: 3px solid #3f8f4f; }
+.demo-ticket-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 2px dashed var(--demo-ink); padding-bottom: 6px; margin-bottom: 6px;
+}
+.demo-ticket-lines { list-style: none; margin: 0; padding: 0; }
+.demo-ticket-lines li { padding: 6px 0; border-bottom: 1px dashed #d8ccbb; }
+.demo-ticket-totals { margin-top: 8px; }
+.demo-total { font-weight: 700; border-top: 2px solid var(--demo-ink); margin-top: 4px; padding-top: 4px; }
+.demo-ticket-sent { margin-top: 10px; padding: 8px; background: #e3f2e5; color: #24572e; border-radius: 6px; font-weight: 700; }
+
+.demo-textbox {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 600;
+  display: flex; gap: 8px; width: min(460px, calc(100vw - 24px));
+}
+.demo-textbox input {
+  flex: 1; padding: 12px 14px; border-radius: 22px; border: none; font-size: 1em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.demo-textbox button {
+  padding: 0 18px; border: none; border-radius: 22px; cursor: pointer;
+  background: var(--demo-accent); color: #fff; font-weight: 600;
+}
+.demo-textbox button:disabled { opacity: 0.5; cursor: default; }
+
+/* Phones: menu over the avatar, ticket and text box stacked at the bottom */
+@media (max-width: 700px) {
+  .demo-ticket { top: auto; bottom: 70px; right: 12px; max-height: 35vh; }
+  .demo-menu { max-height: 55vh; }
+  .demo-badge { top: auto; bottom: 58px; }
+}
+
+/* ---- Bottom control bar (replaces the Speak panel on /demo) ---- */
+.demo-dock {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 600;
+  width: min(560px, calc(100vw - 16px));
+  background: rgba(27, 18, 12, 0.88); color: #fbf6ee;
+  border-radius: 16px; padding: 10px 12px 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+.demo-dock-log { max-height: 96px; overflow-y: auto; margin-bottom: 8px; font-size: 0.95em; line-height: 1.35; }
+.demo-dock-log p { margin: 2px 0; }
+.demo-dock-arwin strong { color: #e8aa6e; }
+.demo-dock-guest { color: #d9cbb8; }
+.demo-dock-row { display: flex; gap: 8px; }
+.demo-dock-row input {
+  flex: 1; min-width: 0; padding: 11px 14px; border-radius: 22px; border: none; font-size: 1em;
+}
+.demo-dock-mic, .demo-dock-send {
+  padding: 0 16px; border: none; border-radius: 22px; cursor: pointer; font-weight: 600; white-space: nowrap;
+}
+.demo-dock-mic { background: #fbf6ee; color: var(--demo-ink); }
+.demo-dock-mic.is-busy { background: #f0d2b8; }
+.demo-dock-send { background: var(--demo-accent); color: #fff; }
+.demo-dock-send:disabled { opacity: 0.5; cursor: default; }
+.demo-dock-note { margin: 6px 0 0; text-align: center; font-size: 0.72em; color: #b9a58f; }
+.demo-badge, .demo-textbox { display: none; }
+
+/* ---- Ticket header is a button so it can collapse ---- */
+.demo-ticket { padding: 0; }
+.demo-ticket-head {
+  width: 100%; border: none; background: none; cursor: pointer; color: inherit; font: inherit;
+  padding: 10px 14px 8px; margin: 0;
+}
+.demo-ticket.is-open .demo-ticket-head { border-bottom: 2px dashed var(--demo-ink); }
+.demo-ticket.is-closed .demo-ticket-head { border-bottom: none; }
+.demo-ticket-body { padding: 6px 14px 12px; }
+.demo-caret { margin-left: 4px; }
+
+@media (max-width: 700px) {
+  .demo-ticket { top: 12px; bottom: auto; right: 8px; width: auto; max-width: calc(100vw - 120px); max-height: 55vh; }
+  .demo-ticket.is-open { width: min(300px, calc(100vw - 16px)); left: auto; }
+  .demo-ticket-head { font-size: 0.85em; gap: 8px; }
+  .demo-menu-button { left: 8px; top: 12px; padding: 9px 14px; }
+  .demo-menu { left: 8px; top: 58px; max-height: calc(100vh - 260px); }
+  .demo-dock-log { max-height: 72px; font-size: 0.9em; }
+  .demo-dock-mic { padding: 0 12px; }
+}

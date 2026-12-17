@@ -1,0 +1,79 @@
+// Restaurant ordering demo page (/demo): Arwin as the takeout host for Harbor Street Tavern,
+// a made-up restaurant. Uses the server's /api/demo routes, never the Cyrus /api/avatar ones.
+import React, { useCallback, useEffect, useState } from 'react';
+import App from '../App';
+import MenuPanel from './MenuPanel';
+import OrderTicket from './OrderTicket';
+import './demo.css';
+
+export const DEMO_API =
+  process.env.REACT_APP_DEMO_API ||
+  (process.env.REACT_APP_ROUTER_API || '').replace(/\/api\/avatar\/?$/, '/api/demo');
+
+// Audio files are served by the same server as the demo API.
+const DEMO_BASE = process.env.REACT_APP_DEMO_BASE || DEMO_API.replace(/\/api\/demo\/?$/, '');
+
+const STORAGE_KEY = 'demoConversationsId';
+
+const GREETING =
+  "Hi, welcome to Harbor Street Tavern! I'm Arwin, and I can take your takeout order. " +
+  "Take a look at the menu, then tell me what you'd like.";
+
+export default function DemoApp() {
+  const [ticket, setTicket] = useState({ order: null, status: 'open', pickupTime: null });
+
+  const onReply = useCallback((data) => {
+    if (!data || !data.order) return;
+    setTicket((prev) => ({
+      order: data.order,
+      status: data.status || prev.status,
+      pickupTime: data.pickupTime || prev.pickupTime
+    }));
+  }, []);
+
+  // Restore the ticket if the visitor reloads mid-order.
+  useEffect(() => {
+    const id = localStorage.getItem(STORAGE_KEY);
+    if (!id || !DEMO_API) return;
+    fetch(`${DEMO_API}/order/${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(onReply)
+      .catch(() => {});
+  }, [onReply]);
+
+  const startNewOrder = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    window.location.reload();
+  };
+
+  const config = {
+    api: DEMO_API,
+    base: DEMO_BASE,
+    storageKey: STORAGE_KEY,
+    greeting: GREETING,
+    background: '/images/demo/harbor-bg.jpg',
+    shirtTexture: '/images/demo/tshirt_diffuseHarbor.png', // charcoal server shirt with tavern logo
+    shirtNormal: '/images/tshirt_normal.webp',
+    shirtRoughness: '/images/tshirt_roughness.webp',
+    logoLarge: '/images/demo/harbor-logo.png',
+    logoAlt: 'Harbor Street Tavern (demo restaurant)',
+    welcomeTitle: 'Harbor Street Tavern · AI Takeout Host (Demo)',
+    showLogo: true,
+    sceneLogo: { image: '/images/demo/harbor-logo-plate.png', position: [-0.2, 1.8, 0], scale: [0.2, 0.06, 1] },
+    backgroundCover: true,
+    resetMessageAfterListen: true,
+    onReply,
+    renderOverlay: ({ sendText, speak }) => (
+      <>
+        <MenuPanel api={DEMO_API} onPick={(name) => sendText(`I'd like the ${name}.`)} disabled={speak} />
+        <OrderTicket ticket={ticket} onNewOrder={startNewOrder} />
+      </>
+    ),
+    // Shared bottom bar, tavern colors
+    dockTheme: 'demo',
+    dockPlaceholder: 'Or type your order or phone number…',
+    dockNote: 'Demo · made-up restaurant · no real orders'
+  };
+
+  return <App config={config} />;
+}
