@@ -6,7 +6,7 @@ const money = (cents) => `$${((cents || 0) / 100).toFixed(2)}`;
 const isPhone = () => typeof window !== 'undefined' && window.innerWidth <= 700;
 
 export default function OrderTicket({ ticket, onNewOrder }) {
-  const { order, status, pickupTime } = ticket;
+  const { order, status, pickupTime, pos } = ticket;
   const lines = (order && order.lines) || [];
   const confirmed = status === 'confirmed';
   const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -68,6 +68,15 @@ export default function OrderTicket({ ticket, onNewOrder }) {
                 <div className="demo-small">
                   Pickup around {new Date(pickupTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                 </div>
+              )}
+              {pos && pos.orderId && (
+                <div className="demo-ticket-pos">
+                  ✓ Sent to Square POS{pos.paid ? ' · paid (test card)' : ''}
+                  <div className="demo-small">Square order …{String(pos.orderId).slice(-8)}</div>
+                </div>
+              )}
+              {pos && pos.error && (
+                <div className="demo-ticket-pos is-error">POS not reached. The kitchen still has your order.</div>
               )}
             </div>
           )}

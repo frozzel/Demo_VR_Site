@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import App from '../App';
 import MenuPanel from './MenuPanel';
 import OrderTicket from './OrderTicket';
+import SquareConsole from './SquareConsole';
 import './demo.css';
 
 export const DEMO_API =
@@ -20,15 +21,21 @@ const GREETING =
   "Take a look at the menu, then tell me what you'd like.";
 
 export default function DemoApp() {
-  const [ticket, setTicket] = useState({ order: null, status: 'open', pickupTime: null });
+  const [ticket, setTicket] = useState({ order: null, status: 'open', pickupTime: null, pos: null });
+  const [posCalls, setPosCalls] = useState([]);
 
   const onReply = useCallback((data) => {
     if (!data || !data.order) return;
     setTicket((prev) => ({
       order: data.order,
       status: data.status || prev.status,
-      pickupTime: data.pickupTime || prev.pickupTime
+      pickupTime: data.pickupTime || prev.pickupTime,
+      pos: data.pos || prev.pos
     }));
+    // Square calls arrive with the reply that confirms the order (when the server allows it).
+    if (data.pos && Array.isArray(data.pos.calls) && data.pos.calls.length) {
+      setPosCalls((prev) => [...prev, ...data.pos.calls].slice(-30));
+    }
   }, []);
 
   // Restore the ticket if the visitor reloads mid-order.
@@ -66,7 +73,10 @@ export default function DemoApp() {
     renderOverlay: ({ sendText, speak }) => (
       <>
         <MenuPanel api={DEMO_API} onPick={(name) => sendText(`I'd like the ${name}.`)} disabled={speak} />
-        <OrderTicket ticket={ticket} onNewOrder={startNewOrder} />
+        <div className="demo-right-stack">
+          <OrderTicket ticket={ticket} onNewOrder={startNewOrder} />
+          <SquareConsole calls={posCalls} environment={ticket.pos && ticket.pos.environment} />
+        </div>
       </>
     ),
     // Shared bottom bar, tavern colors
