@@ -21,7 +21,7 @@ const GREETING =
   "Take a look at the menu, then tell me what you'd like.";
 
 export default function DemoApp() {
-  const [ticket, setTicket] = useState({ order: null, status: 'open', pickupTime: null, pos: null });
+  const [ticket, setTicket] = useState({ order: null, status: 'open', pickupTime: null, pos: null, quote: null });
   const [posCalls, setPosCalls] = useState([]);
 
   const onReply = useCallback((data) => {
@@ -30,11 +30,34 @@ export default function DemoApp() {
       order: data.order,
       status: data.status || prev.status,
       pickupTime: data.pickupTime || prev.pickupTime,
-      pos: data.pos || prev.pos
+      pos: data.pos || prev.pos,
+      quote: data.priceCheck ? null : prev.quote // cleared until the new Square price arrives
     }));
-    // Square calls arrive with the reply that confirms the order (when the server allows it).
+    // Square calls arrive with each reply that changed the cart (live price check)
+    // and with the reply that confirms the order (when the server allows it).
     if (data.pos && Array.isArray(data.pos.calls) && data.pos.calls.length) {
       setPosCalls((prev) => [...prev, ...data.pos.calls].slice(-30));
+    }
+
+    // The cart changed: ask Square for a live price after the reply is already on screen,
+    // so Square never slows Arwin down.
+    if (data.priceCheck) {
+      const id = localStorage.getItem(STORAGE_KEY);
+      if (!id || !DEMO_API) return;
+      fetch(`${DEMO_API}/price`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationsId: id })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (!res || !res.posQuote) return;
+          setTicket((prev) => ({ ...prev, quote: res.posQuote }));
+          if (Array.isArray(res.posQuote.calls) && res.posQuote.calls.length) {
+            setPosCalls((prev) => [...prev, ...res.posQuote.calls].slice(-30));
+          }
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -75,7 +98,7 @@ export default function DemoApp() {
         <MenuPanel api={DEMO_API} onPick={(name) => sendText(`I'd like the ${name}.`)} disabled={speak} />
         <div className="demo-right-stack">
           <OrderTicket ticket={ticket} onNewOrder={startNewOrder} />
-          <SquareConsole calls={posCalls} environment={ticket.pos && ticket.pos.environment} />
+          <SquareConsole calls={posCalls} environment={(ticket.pos && ticket.pos.environment) || (ticket.quote && ticket.quote.environment)} />
         </div>
       </>
     ),

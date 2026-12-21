@@ -6,7 +6,7 @@ const money = (cents) => `$${((cents || 0) / 100).toFixed(2)}`;
 const isPhone = () => typeof window !== 'undefined' && window.innerWidth <= 700;
 
 export default function OrderTicket({ ticket, onNewOrder }) {
-  const { order, status, pickupTime, pos } = ticket;
+  const { order, status, pickupTime, pos, quote } = ticket;
   const lines = (order && order.lines) || [];
   const confirmed = status === 'confirmed';
   const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -58,6 +58,14 @@ export default function OrderTicket({ ticket, onNewOrder }) {
               <div className="demo-menu-row"><span>Subtotal</span><span>{money(order.subtotal)}</span></div>
               <div className="demo-menu-row"><span>Tax</span><span>{money(order.tax)}</span></div>
               <div className="demo-menu-row demo-total"><span>Total</span><span>{money(order.total)}</span></div>
+              {quote && !quote.error && quote.total === order.total && quote.totalsMatch && (
+                <div className="demo-sq-check" title="Square priced this exact cart and got the same total">
+                  ✓ Square agrees · {money(quote.total)}
+                </div>
+              )}
+              {quote && !quote.error && quote.total !== order.total && (
+                <div className="demo-sq-check is-off">Square total {money(quote.total)}</div>
+              )}
             </div>
           )}
 

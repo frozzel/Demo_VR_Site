@@ -194,3 +194,9 @@
   .demo-right-stack { max-height: 72vh; }
   .demo-sq-body { max-height: 18vh; }
 }
+
+/* Live Square price check under the ticket total */
+.demo-sq-check {
+  margin-top: 4px; text-align: right; font-size: 0.78em; font-weight: 700; color: #2f7a43;
+}
+.demo-sq-check.is-off { color: #8a3b12; }
