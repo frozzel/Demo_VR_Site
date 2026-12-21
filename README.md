@@ -46,6 +46,8 @@ This MERN (MongoDB, Express.js, React.js, Node.js) application integrates an Azu
 
 A second page, built from the same avatar, where Arwin takes takeout orders for **Harbor Street Tavern**, a made-up restaurant. It has its own tavern scene, a branded server shirt and logo, a menu popover, and a live itemized order ticket (base price, paid add-ons, tax, total) that updates as you talk. Orders are handled by the separate `/api/demo` route on the [server](https://github.com/frozzel/CYRUS-SERVER), so the production assistant is untouched. Both pages share one bottom bar: Arwin's last reply, what you said, a mic button, and a text box for typing orders, phone numbers and emails. The ticket collapses to a pill on phones.
 
+**Square POS (sandbox).** Confirmed orders are sent to a Square POS sandbox by the server. The ticket shows **"✓ Sent to Square POS · paid (test card)"** with the Square order ID, and after each change to the order it shows **"✓ Square agrees · $x"** when Square's own price matches the cart. Under the ticket, a see-through **Square API console** lists each Square call live (method, path, status, timing); it starts collapsed on phones. The price check is fetched separately after Arwin replies, so it never delays the voice response. Server details: [CYRUS-SERVER › Square POS integration](https://github.com/frozzel/CYRUS-SERVER#square-pos-integration-sandbox).
+
 ## Tech Stack
 - MongoDB: Database for managing user data, session histories, and logs.
 - Express.js: Back-end framework to manage server-side logic and API endpoints.
@@ -53,6 +55,7 @@ A second page, built from the same avatar, where Arwin takes takeout orders for 
 - Node.js: Runtime for handling server-side operations and integrating Azure and OpenAI APIs.
 - Azure 3D Avatar SDK: For rendering and controlling the animated avatar.
 - OpenAI API: For ChatGPT integration to provide conversational AI capabilities.
+- Square APIs (sandbox): Catalog, Orders and Payments, used by the restaurant demo to send confirmed orders to a POS.
 
 ---
 
