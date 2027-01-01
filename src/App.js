@@ -395,7 +395,10 @@ const CYRUS_DEFAULTS = {
   api: host,
   base: host2,
   storageKey: 'conversationsId',
-  greeting: "Hi there! I’m Arwen, your virtual assistant here at Cyrus Group. I can help you explore our web development services, walk you through our design and development process, or gather a few details so our team can provide a tailored solution for your project. How can I assist you today?",
+  greeting: "Hi, I'm Arwin from Cyrus Group. I can answer questions about AI assistants, automation and websites, give you starting prices, or book a free call. What can I help with?",
+  consentText: "You can talk to Arwin or type. We save the text of your chat, with a short summary, so our team can follow up and improve the assistant. Please don't share passwords or payment details.",
+  consentLabel: 'I agree that my chat is saved.',
+  micStatus: 'The microphone is optional. You only need it to talk.',
   background: '/images/office3.jpeg',
   logoLarge: '/images/cyrusLogoLg.png',
   logoAlt: 'Cyrus Group Logo',
@@ -414,7 +417,7 @@ const CYRUS_DEFAULTS = {
   legacyControls: false,          // true = old bottom-left Speak panel instead of the shared bar
   dockTheme: 'cyrus',
   dockPlaceholder: 'Type your message, email or phone…',
-  dockNote: null,
+  dockNote: 'Chats are saved so our team can follow up and improve Arwin.',
   renderControls: null      // optional replacement for the bottom-left Speak panel
 };
 
@@ -434,7 +437,8 @@ function App({ config = {} }) {
   const [audioSource, setAudioSource] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [hasConsent, setHasConsent] = useState(false);
-  const [permissionStatus, setPermissionStatus] = useState("Requesting...");
+  const [permissionStatus, setPermissionStatus] = useState(cfg.micStatus);
+  const [agreed, setAgreed] = useState(false);
 
   const globalCtxRef = useRef(null);
   const audioConnected = useRef(false);
@@ -647,10 +651,10 @@ function App({ config = {} }) {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       // console.log("Microphone access granted");
 
-      setPermissionStatus("Microphone access granted. Please accept data collection to continue.");
+      setPermissionStatus("Microphone is on. Tick the box below to continue.");
     } catch (err) {
       console.error("Microphone permission denied:", err);
-      setPermissionStatus("Microphone access denied. Please allow it to use voice features.");
+      setPermissionStatus("Microphone is off. You can still type to Arwin.");
     }
   };
 
@@ -737,14 +741,14 @@ function App({ config = {} }) {
         />
           <h2>{cfg.welcomeTitle}</h2>
           <p>
-            To continue, please allow access to your microphone and confirm you consent to data collection for improving your experience.
+            {cfg.consentText}
           </p>
           <p style={{ marginTop: "10px" }}>{permissionStatus}</p>
 
             {/* === Consent checkbox appears first === */}
         <div style={{ marginTop: "20px", marginBottom: "10px" }}>
           <label style={{ display: "block", marginBottom: "10px" }}>
-            <input type="checkbox" id="consentCheck" /> I consent to microphone usage and data collection.
+            <input type="checkbox" id="consentCheck" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> {cfg.consentLabel}
           </label>
         </div>
 
@@ -757,13 +761,13 @@ function App({ config = {} }) {
                 .then(() => {
                   // console.log("Microphone access granted ✅");
                   setPermissionStatus(
-                    "Microphone access granted. Please accept data collection to continue."
+                    "Microphone is on. Tick the box below to continue."
                   );
                 })
                 .catch((err) => {
                   console.error("Microphone permission denied:", err);
                   setPermissionStatus(
-                    "Microphone access denied. Please allow it to use voice features."
+                    "Microphone is off. You can still type to Arwin."
                   );
                 });
             }}
@@ -783,16 +787,12 @@ function App({ config = {} }) {
           </div>
 
           <div style={{ marginTop: "10px" }}>
-            {/* <label style={{ display: "block", marginBottom: "10px" }}>
-              <input type="checkbox" id="consentCheck" />{" "}
-              I consent to microphone usage and data collection.
-            </label> */}
             <button
               onClick={ () => {
                 resumeAudio();
                 handleConsent();
               }}
-              disabled={!document.getElementById("consentCheck")?.checked}
+              disabled={!agreed}
               style={{
                 background: "#793ef9",
                 color: "#fff",
@@ -801,7 +801,7 @@ function App({ config = {} }) {
                 fontSize: "1em",
                 cursor: "pointer",
                 borderRadius: "16px", 
-                opacity: document.getElementById("consentCheck")?.checked
+                opacity: agreed
                   ? 1
                   : 0.5
               }}
